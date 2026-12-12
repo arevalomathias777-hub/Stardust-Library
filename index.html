@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09070f">
+  <meta name="description" content="Stardust Library: biblioteca y lector vertical.">
+  <title>Stardust Library</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" id="brandHome" aria-label="Ir a la biblioteca">
+      <img class="brand-logo" src="assets/stardust-library-logo.png" alt="Logotipo de Stardust Library"><span>STARDUST<span class="brand-accent"> LIBRARY</span></span>
+    </button>
+    <div class="topbar-actions"><span class="topbar-note">TU BIBLIOTECA</span><button id="adminOpen" class="admin-open" type="button">Administrar</button></div>
+  </header>
+
+  <main>
+    <section id="libraryView" class="view">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">BIENVENIDO A</p>
+          <h1>Stardust <span>Library</span></h1>
+          <p class="hero-copy">Todas tus obras, en un solo lugar.</p>
+        </div>
+      </div>
+
+      <section class="shelf-section" aria-labelledby="shelfTitle">
+        <div class="section-heading">
+          <div><p class="eyebrow">BIBLIOTECA</p><h2 id="shelfTitle">Nuestras obras</h2></div>
+          <div class="carousel-controls">
+            <button class="circle-btn" id="prevWork" aria-label="Obra anterior">‹</button>
+            <button class="circle-btn" id="nextWork" aria-label="Obra siguiente">›</button>
+          </div>
+        </div>
+        <div class="carousel" id="workCarousel" aria-label="Carrusel de obras"></div>
+        <p class="hint">Desliza hacia los lados o usa las flechas.</p>
+      </section>
+    </section>
+
+    <section id="chaptersView" class="view hidden">
+      <button class="back-link" id="backToLibrary">← Biblioteca</button>
+      <div class="work-heading">
+        <img id="detailCover" class="detail-cover" src="assets/matthew-cover.png" alt="Portada de El Pelo de Matthew">
+        <div class="work-meta"><p class="eyebrow">OBRA SELECCIONADA</p><h1 id="detailTitle"></h1><p id="chapterCount" class="muted"></p><p class="credit-line">Traducción y edición: <strong>Hitler Scanlation</strong></p><p id="resumeText" class="resume-text"></p><button id="resumeButton" class="secondary-btn resume-button" type="button">Continuar leyendo</button></div>
+      </div>
+      <div class="section-heading chapter-heading"><div><p class="eyebrow">ÍNDICE</p><h2>Capítulos</h2></div></div>
+      <div id="chapterList" class="chapter-list"></div>
+    </section>
+
+    <section id="readerView" class="view reader-view hidden">
+      <div class="reader-bar" id="readerBar">
+        <button class="back-link" id="readerBack">← Biblioteca</button>
+        <div class="reader-label"><strong id="readerWorkTitle"></strong><span id="readerChapterTitle"></span></div>
+      </div>
+      <div id="readerPages" class="reader-pages"></div>
+      <div class="chapter-end" id="chapterEnd">
+        <span class="end-mark">✦</span><p class="eyebrow">FIN DEL CAPÍTULO</p>
+        <h2>Has llegado al final.</h2>
+        <p id="nextChapterMessage" class="muted"></p>
+        <button id="nextChapter" class="primary-btn">Siguiente capítulo →</button>
+        <button id="returnLibrary" class="secondary-btn">Volver a la biblioteca</button>
+      </div>
+    </section>
+    <section id="adminView" class="view hidden">
+      <button class="back-link" id="adminBack">← Biblioteca</button>
+      <div class="admin-header"><p class="eyebrow">ZONA PRIVADA · BETA</p><h1>Panel de administrador</h1><p class="muted">Gestiona obras, portadas y capítulos desde este navegador.</p></div>
+      <div id="adminSetup" class="admin-panel hidden"><h2>Crear clave de administrador</h2><p class="muted">Esta clave solo protege el panel en este navegador. No es seguridad real para una web publicada.</p><form id="adminSetupForm"><label>Crear clave (mínimo 6 caracteres)<input id="newAdminPassword" type="password" minlength="6" required></label><button class="primary-btn" type="submit">Guardar clave</button></form></div>
+      <div id="adminLogin" class="admin-panel hidden"><h2>Acceso de administrador</h2><form id="adminLoginForm"><label>Clave<input id="adminPassword" type="password" required></label><button class="primary-btn" type="submit">Entrar</button></form><button id="resetAdminPass" class="secondary-btn" type="button">Olvidé mi contraseña · Restablecer acceso local</button></div>
+      <div id="adminWorkspace" class="hidden">
+        <div class="admin-panel"><div class="admin-panel-heading"><h2>Obras</h2><button id="adminLogout" class="secondary-btn compact-btn" type="button">Cerrar sesión</button></div><form id="addWorkForm" class="admin-form"><label>Nombre de la obra<input id="newWorkTitle" required placeholder="Nombre de la obra"></label><label>Portada (opcional)<input id="newWorkCover" type="file" accept="image/*"></label><label class="check-label"><input id="newWorkSoon" type="checkbox"> Marcar como próximamente</label><button class="primary-btn" type="submit">Añadir obra</button></form></div>
+        <div class="admin-panel"><h2>Administrar una obra</h2><label>Seleccionar obra<select id="adminWork"></select></label><form id="editWorkForm" class="admin-form"><h3>Editar obra seleccionada</h3><label>Título<input id="editWorkTitle" required></label><label>Crédito (opcional)<input id="editWorkCredit"></label><label>Portada nueva (opcional)<input id="editWorkCover" type="file" accept="image/*"></label><label class="check-label"><input id="editWorkSoon" type="checkbox"> Marcar como próximamente</label><button class="secondary-btn" type="submit">Guardar cambios de obra</button><button class="secondary-btn danger-btn" id="deleteWork" type="button">Eliminar obra</button></form><form id="addChapterForm" class="admin-form"><h3 id="chapterFormTitle">Añadir capítulo</h3><input id="editChapterId" type="hidden"><div class="admin-two-col"><label>Número (admite decimales)<input id="chapterNumber" type="number" min="0" step="0.1" required placeholder="Ej. 25.2"></label><label>Título (opcional)<input id="chapterTitle" placeholder="Capítulo 25.2"></label></div><label>Portada del capítulo (opcional)<input id="chapterCover" type="file" accept="image/*"></label><label>Imágenes del capítulo (puedes añadir varias)<input id="chapterImages" type="file" accept="image/*" multiple></label><label class="check-label"><input id="publishChapter" type="checkbox" checked> Publicar al guardar</label><button id="chapterSaveBtn" class="primary-btn" type="submit">Guardar capítulo</button><button id="cancelChapterEdit" class="secondary-btn" type="button">Cancelar edición</button><p class="admin-note">Las imágenes se guardan en este navegador. Para publicar la web conectaremos almacenamiento online.</p></form><h3>Capítulos existentes</h3><div id="adminChapterList" class="admin-chapter-list"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"><strong>Un momento…</strong><span id="toastMessage"></span></div>
+  <footer><span>STARDUST LIBRARY</span><span>Una biblioteca, muchas historias.</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
