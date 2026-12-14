@@ -13,6 +13,53 @@ const progressKey='monkeyHubProgressV2',adminPassKey='monkeyHubAdminPassV1';
 let db,state,currentWork=null,currentChapterIndex=0,toastTimer,scrollSaveTimer,barTimer,lastScrollY=0,barVisible=true;
 const seed={works:[{id:'matthew',title:'El Pelo de Matthew',cover:'assets/matthew-cover.png',credit:'Hitler Scanlation',comingSoon:false,chapters:[{id:'matthew-1',number:'1',title:'Capítulo 1',published:true,pages:5,images:[]},{id:'matthew-2',number:'2',title:'Capítulo 2',published:true,pages:4,images:[]},{id:'matthew-3',number:'3',title:'Capítulo 3',published:true,pages:6,images:[]} ]},{id:'obra-2',title:'Próxima obra',cover:'',credit:'',comingSoon:true,chapters:[]},{id:'obra-3',title:'Próximamente',cover:'',credit:'',comingSoon:true,chapters:[]},{id:'obra-4',title:'Próximamente',cover:'',credit:'',comingSoon:true,chapters:[]}]};
 function openDB(){return new Promise((res,rej)=>{let r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}function dbGet(k){return new Promise((res,rej)=>{let r=db.transaction(STORE).objectStore(STORE).get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}function dbSet(k,v){return new Promise((res,rej)=>{let t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+// Cargar obras y capítulos desde Supabase
+function publicImage(path){
+  if(!path) return '';
+  if(path.startsWith('http')) return path;
+  return sb.storage.from('stardust-pages').getPublicUrl(path).data.publicUrl;
+}
+
+async function loadRemoteState(){
+  const {data:works,error:worksError}=await sb
+    .from('works')
+    .select('id,title,description,cover_path,status,credit,created_at')
+    .order('created_at',{ascending:true});
+
+  if(worksError) throw worksError;
+  if(!works?.length) return null;
+
+  const ids=works.map(w=>w.id);
+
+  const {data:chapters,error:chaptersError}=await sb
+    .from('chapters')
+    .select('id,work_id,chapter_number,title,cover_path,status')
+    .in('work_id',ids)
+    .order('chapter_number',{ascending:true});
+
+  if(chaptersError) throw chaptersError;
+
+  return {
+    works:works.map(w=>({
+      id:w.id,
+      title:w.title,
+      cover:publicImage(w.cover_path),
+      credit:w.credit||'Speedwagon Scanlation',
+      comingSoon:w.status==='upcoming',
+      chapters:(chapters||[])
+        .filter(ch=>ch.work_id===w.id)
+        .map(ch=>({
+          id:ch.id,
+          number:String(ch.chapter_number),
+          title:ch.title||'',
+          published:ch.status==='published',
+          cover:publicImage(ch.cover_path),
+          images:[],
+          pages:0
+        }))
+    }))
+  };
+}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function sorted(a){return [...a].sort((x,y)=>Number(x.number)-Number(y.number))}function coverSrc(w){return w.cover||'assets/stardust-library-logo.png'}
 function showView(n,push=true){Object.entries(views).forEach(([k,e])=>e.classList.toggle('hidden',k!==n));if(push)history.pushState({view:n},'',`#${n}`);window.scrollTo(0,0)}function toast(m='No está disponible todavía. Una buena obra necesita una buena preparación… Dale tiempo al tiempo.'){ $('toastMessage').textContent=m;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),5000)}
 function getProgress(){try{return JSON.parse(localStorage.getItem(progressKey)||'{}')}catch{return {}}}function saveProgress(w,c,y){let p=getProgress();p[w]={chapterId:c,scrollY:y,updatedAt:Date.now()};localStorage.setItem(progressKey,JSON.stringify(p))}function completedSet(w){return new Set(getProgress()[w]?.completed||[])}
