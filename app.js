@@ -18,6 +18,7 @@ function publicImage(path){
   if(!path) return '';
   if(path.startsWith('http')) return path;
   return sb.storage.from('stardust-pages').getPublicUrl(path).data.publicUrl;
+}
 async function loadRemoteState(){
   const {data:works,error:worksError}=await sb
     .from('works')
