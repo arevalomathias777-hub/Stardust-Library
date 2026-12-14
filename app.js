@@ -115,7 +115,7 @@ window.addEventListener('scroll',()=>{if(!views.reader.classList.contains('hidde
     if(remoteState) state=remoteState;
   }catch(err){
     console.error('Error cargando Supabase:',err);
-    toast('No se pudieron cargar las obras online. Se muestran los datos locales.');
+    toast('Error de Supabase: '+err.message);
   }
 
   renderLibrary();
