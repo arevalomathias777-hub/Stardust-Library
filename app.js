@@ -18,8 +18,6 @@ function publicImage(path){
   if(!path) return '';
   if(path.startsWith('http')) return path;
   return sb.storage.from('stardust-pages').getPublicUrl(path).data.publicUrl;
-}
-
 async function loadRemoteState(){
   const {data:works,error:worksError}=await sb
     .from('works')
@@ -39,6 +37,20 @@ async function loadRemoteState(){
 
   if(chaptersError) throw chaptersError;
 
+  const chapterIds=(chapters||[]).map(ch=>ch.id);
+  let pages=[];
+
+  if(chapterIds.length){
+    const {data,error}=await sb
+      .from('chapter_pages')
+      .select('id,chapter_id,page_number,image_path')
+      .in('chapter_id',chapterIds)
+      .order('page_number',{ascending:true});
+
+    if(error) throw error;
+    pages=data||[];
+  }
+
   return {
     works:works.map(w=>({
       id:w.id,
@@ -48,18 +60,25 @@ async function loadRemoteState(){
       comingSoon:w.status==='upcoming',
       chapters:(chapters||[])
         .filter(ch=>ch.work_id===w.id)
-        .map(ch=>({
-          id:ch.id,
-          number:String(ch.chapter_number),
-          title:ch.title||'',
-          published:ch.status==='published',
-          cover:publicImage(ch.cover_path),
-          images:[],
-          pages:0
-        }))
+        .map(ch=>{
+          const chapterPages=pages
+            .filter(p=>p.chapter_id===ch.id)
+            .sort((a,b)=>a.page_number-b.page_number);
+
+          return {
+            id:ch.id,
+            number:String(ch.chapter_number),
+            title:ch.title||'',
+            published:ch.status==='published',
+            cover:publicImage(ch.cover_path),
+            images:chapterPages.map(p=>publicImage(p.image_path)),
+            pages:chapterPages.length
+          };
+        })
     }))
   };
 }
+
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function sorted(a){return [...a].sort((x,y)=>Number(x.number)-Number(y.number))}function coverSrc(w){return w.cover||'assets/stardust-library-logo.png'}
 function showView(n,push=true){Object.entries(views).forEach(([k,e])=>e.classList.toggle('hidden',k!==n));if(push)history.pushState({view:n},'',`#${n}`);window.scrollTo(0,0)}function toast(m='No está disponible todavía. Una buena obra necesita una buena preparación… Dale tiempo al tiempo.'){ $('toastMessage').textContent=m;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),5000)}
 function getProgress(){try{return JSON.parse(localStorage.getItem(progressKey)||'{}')}catch{return {}}}function saveProgress(w,c,y){let p=getProgress();p[w]={chapterId:c,scrollY:y,updatedAt:Date.now()};localStorage.setItem(progressKey,JSON.stringify(p))}function completedSet(w){return new Set(getProgress()[w]?.completed||[])}
