@@ -87,4 +87,37 @@ $('adminChapterList').addEventListener('click',async e=>{let b=e.target.closest(
 $('resumeButton').addEventListener('click',resumeReading);
 function setBar(show){let bar=$('readerBar');bar.classList.toggle('bar-hidden',!show);barVisible=show;clearTimeout(barTimer);if(show)barTimer=setTimeout(()=>{if(!views.reader.classList.contains('hidden'))setBar(false)},2000)}
 window.addEventListener('scroll',()=>{if(!views.reader.classList.contains('hidden')&&currentWork){let y=window.scrollY,delta=y-lastScrollY;if(delta>5&&y>100){clearTimeout(barTimer);if(barVisible)barTimer=setTimeout(()=>setBar(false),2000)}else if(delta< -5){setBar(true)}lastScrollY=y;clearTimeout(scrollSaveTimer);scrollSaveTimer=setTimeout(()=>{let ch=sorted(currentWork.chapters.filter(c=>c.published))[currentChapterIndex];if(ch){saveProgress(currentWork.id,ch.id,window.scrollY);if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-100)markCompleted()}},250)}},{passive:true});window.addEventListener('popstate',()=>{currentWork=null;showView('library',false)});
-(async()=>{try{db=await openDB();state=await dbGet('appState');if(!state){state=seed;await dbSet('appState',state)}else{state.works.forEach(w=>{w.chapters||=[];w.chapters.forEach(c=>{c.images||=[];c.cover||=''})})}}catch(err){console.error(err);state=seed;toast('El almacenamiento local no está disponible en este navegador.')}renderLibrary()})();
+(async()=>{
+  try{
+    db=await openDB();
+    state=await dbGet('appState');
+
+    if(!state){
+      state=seed;
+      await dbSet('appState',state);
+    }else{
+      state.works.forEach(w=>{
+        w.chapters||=[];
+        w.chapters.forEach(c=>{
+          c.images||=[];
+          c.cover||='';
+        });
+      });
+    }
+  }catch(err){
+    console.error(err);
+    state=seed;
+    toast('El almacenamiento local no está disponible en este navegador.');
+  }
+
+  try{
+    const remoteState=await loadRemoteState();
+    if(remoteState) state=remoteState;
+  }catch(err){
+    console.error('Error cargando Supabase:',err);
+    toast('No se pudieron cargar las obras online. Se muestran los datos locales.');
+  }
+
+  renderLibrary();
+})();
+
