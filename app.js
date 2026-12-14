@@ -1,4 +1,12 @@
 /* Stardust Library beta · datos locales para revisión */
+// Conexión con Supabase
+const SUPABASE_URL = 'https://xfbqlipsnmlolaxdpslt.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_P9oR-L9g4xU5rodFk6txDQ_ekh8V3s7';
+
+const sb = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 const DB_NAME='MonkeyHubBeta',DB_VERSION=1,STORE='state';
 const $=id=>document.getElementById(id),views={library:$('libraryView'),chapters:$('chaptersView'),reader:$('readerView'),admin:$('adminView')};
 const progressKey='monkeyHubProgressV2',adminPassKey='monkeyHubAdminPassV1';
